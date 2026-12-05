@@ -1,89 +1,100 @@
-# Quiz Coach — Local 0.11.0
 
-This is the independent local-model-only project in AI-agent-fixed, with its own Git
-repository. Use it for Ollama and compatible local servers. Optional Wikipedia lookup
-is a reference feature; this project has no cloud AI/API-key mode.
+# Quiz Coach — Local
 
-AI-agent-improvements is the separate Local + API project, with its own repository.
-Do not routinely merge the two projects. Folder paths were retained for Chrome;
-reload this extension to see the new name. The v0.11.0 baseline tag is unchanged.
+An AI-powered Chrome extension that assists students with online practice quizzes using locally hosted Large Language Models (LLMs).
 
-## Install or update
+Quiz Coach detects questions directly from supported webpages, generates suggested answers using a local AI model, and helps users complete and review practice quizzes without manually copying questions into a chatbot.
 
-Project folder: this directory, containing manifest.json.
+## Key Features
 
-GitHub repository: https://github.com/MAyman222/education-ai-agent
+- **Automatic Question Detection** — Identifies multiple-choice and short-answer questions directly from webpages.
+- **Local AI Integration** — Connects to Ollama and OpenAI-compatible local model servers.
+- **AI-Powered Answering** — Generates answers and can automatically select options or fill answer fields.
+- **Automated Quiz Navigation** — Supports scrolling, moving between questions, and interacting with recognised quiz controls.
+- **Answer Explanations** — Provides explanations to help users understand suggested answers.
+- **Study Material Integration** — Supports local study notes and optional reference retrieval to improve answer context.
+- **Answer Validation** — Detects uncertain or inconsistent AI responses and flags them for review.
+- **Privacy & User Control** — Uses locally hosted models and requires explicit permission for reading and submitting answers.
 
-Version control: see CONTRIBUTING.md for the working v0.11.0 baseline, isolated development
-branches, validation, and recovery without discarding changes.
+## Technologies Used
 
-1. Open chrome://extensions. Reload the extension if it uses this folder. Otherwise choose Developer mode, Load unpacked, then this folder.
-2. Refresh the quiz webpage. This removes readers injected by older versions.
-3. Open Quiz Coach and choose Open study window beside the quiz.
-4. Click Allow read. Each opening starts locked. Choose a model from your running local server.
-5. Click Scan all questions. The list includes recognised questions below the viewport. A count is a detection count, not a correctness score.
-6. Click Start / continue. The extension attempts selection/text entry, scrolling and recognised Next controls.
-7. Independently enable Allow submit if you want Check, Mark, Done, Reveal, Submit answer or Finish controls clicked. A native form-submitting Next also requires this permission. Granting it resumes a run paused waiting for submission permission.
-8. Pause to explain an answer. Lock & clear or close the study window to revoke access and clear the session.
+| Technology | Purpose |
+|---|---|
+| JavaScript | Application logic and browser automation |
+| HTML & CSS | Chrome extension user interface |
+| Chrome Extension API (Manifest V3) | Browser integration, permissions, and messaging |
+| DOM API | Webpage question detection and interaction |
+| Ollama | Local AI model hosting and inference |
+| Large Language Models (LLMs) | Question analysis and answer generation |
+| HTTP API & JSON | Communication between the extension and AI models |
 
-The extension uses your existing Ollama/OpenAI-compatible local model server. A cloned or duplicated model is unnecessary. Refresh models to discover what running servers expose. It cannot load arbitrary model files directly from disk.
+## How It Works
 
-## Changes in 0.11.0
+1. **Question Detection:** JavaScript reads the webpage's DOM to identify questions, answer options, and input fields.
+2. **AI Processing:** The extracted question is sent to a locally running language model through Ollama's HTTP API.
+3. **Answer Generation:** The AI model analyses the question and returns a structured response.
+4. **Response Validation:** The extension checks the generated answer against the available options and flags uncertain responses.
+5. **Browser Interaction:** The extension can select answers, fill text fields, and navigate between questions with the required permissions.
+6. **Learning Support:** Users can review suggested answers and request explanations.
 
-- Recognises plain Submit, Mark, Done, Finish, Continue, bare forward arrows and common accessible icon labels. Done is treated as a question check so it can advance to another question instead of ending the session prematurely.
-- Looks for each action separately through question/quiz containers, including quiz footers, navigation bars and deeper wrappers. An in-question Next no longer hides a footer Submit. Accessible labels, tooltips and visible text are tried separately.
-- Does not use another question's local buttons or unrelated site navigation. Page-wide submission waits until the detected questions have answers. Ambiguous controls still pause.
-- Form-submitting Next keeps the separate submit gate. Invalid forms report their validation blocker and can be retried after correction. Failed permission changes restore the previous UI state.
-- Waits briefly for delayed Next controls and recognises Question N of M counters. The existing same-origin reinjection resumes full-page navigation while the study window stays open; changing origin locks the session.
-- Validation for this update: all Node suites passed, including production control discovery/click and submit-toggle tests with DOM/UI doubles, plus the existing mocked same-origin reinjection integration test. Added actual-DOM fixtures for footer Mark → arrow → Done → Finish and denied form submission. The current session exposes no controllable browser, so these new browser fixtures have not been run here. No model-answer accuracy claim is made.
+## Installation
 
-## Changes in 0.10.0
+### Prerequisites
 
-- Local reference retrieval now uses a small, source-linked CS/SE foundation set (JavaScript, testing, databases, access control, graph traversal and ML security). It is a starter set, not a comprehensive knowledge base.
-- Add .txt/.md course notes under Answer quality & sources > Local study reference library. Up to eight files, 400 KB per file and 200,000 characters per file. Notes remain stored locally until removed; relevant excerpts are sent to the selected model only after Allow read. Imported notes can cover other subjects.
-- A recognised Ollama CUDA runner failure triggers one CPU retry. Later requests to that model use CPU recovery for the worker lifetime. This does not change global Ollama settings or download another model. CPU operation can be slower. Other HTTP errors remain explicit.
-- Read-only/hidden code editor textareas no longer prevent MCQ detection. Code sample text is retained; editor measurement/gutter noise is excluded.
-- Next arrows including ❯ are recognised; form-submitting navigation still requires Allow submit.
-- Immediate incorrect feedback pauses the runner where the website exposes a recognised result. JavaScriptQuiz has an adapter for the visible red/green result styles observed during testing.
+- Google Chrome
+- [Ollama](https://ollama.com/) or a compatible local AI server
+- A downloaded local language model
 
+### Setup
 
-- Native radios, hidden radios with visible labels, numbered buttons, ARIA buttons/options and pointer-based custom choice tiles are detected.
-- A custom MCQ is not duplicated as a second plain-text question.
-- Short-answer fields are searched through deeper wrappers, with support for contenteditable editors and empty placeholder decorations.
-- Scan all questions exposes recognised questions and whether an answer is already present.
-- Uncertain model answers are kept in session history for review; other detected questions continue. Such a run ends with a review message and does not finish/submit the unresolved quiz.
-- Zero detections pauses with an unsupported-controls message. It no longer declares the quiz finished.
-- Written term questions request a concise term, with supporting detail kept separate. Clearly visible Expected answer / Correct answer text can be supplied to the model as page evidence.
-- Existing text is protected. Stale question identities and unconfirmed selections are rejected.
+1. Clone the repository:
 
-## Privacy
+   ```bash
+   git clone https://github.com/MAyman222/education-ai-agent.git
+   ```
 
-No automatic content scripts or permanent quiz-site permissions are declared. Reading starts only after Allow read and uses a per-opening token scoped to the tab. Closing/locking clears captured answers, references, history and submission permission. A running session may follow same-origin navigation; a different origin locks reading. Opening another UI for the same tab ends its previous session.
+2. Install Ollama and download a compatible language model. For example:
 
-Reference passages are session-only. Optional Wikipedia lookup has separate permission, resets off each opening, and sends question keywords to Wikipedia. Local server settings determine logging, retention and whether processing is actually local. Known cloud-tagged models are excluded.
+   ```bash
+   ollama pull qwen3.5:9b
+   ```
 
-## Limits
+3. Start Ollama and ensure the local model server is running.
 
-The detector does not support every site's markup, cross-origin frames, shadow DOM or canvas-based controls. Read-only quiz previews may expose the choices but provide no selectable controls. Ambiguous navigation and rejected page entry pause instead of claiming success. A click is not verification of correctness. A correct website result requires explicit website feedback.
+4. Open Google Chrome and navigate to `chrome://extensions`.
 
-No factual accuracy rate has been established for your model or course. The earlier 100-question integration fixture used mocked model replies; it was not 100 real correct answers. Reliable course notes/references can improve alignment with expected terminology, but neither model confidence nor agreement between two passes proves correctness.
+5. Enable **Developer mode**.
 
-## Validation
+6. Click **Load unpacked** and select the cloned project folder containing `manifest.json`.
 
-Run the automated Node suites from this folder:
+7. Open a supported practice quiz webpage and launch the Quiz Coach extension.
 
-    node test-all.cjs
+8. Click **Allow read**, select your local model, and begin practising.
 
-The worker/provider/session tests mock Chrome APIs and model HTTP. They include a 100-question mixed-format workflow, submission gates, cancellation, history and navigation authorization.
+## Testing
 
-For actual browser DOM tests:
+The project includes automated tests covering question detection, model communication, browser interaction, permissions, and quiz navigation.
 
-    node tests/browser-server.cjs
+Run the test suite using:
 
-Open http://127.0.0.1:8766/tests/browser-content.html. This runs production content.js, choices.js, flow.js and runner.js against real DOM controls, with the extension message bridge and model responses mocked. The browser suite was observed passing: custom buttons/div tiles, hidden radios, read-only failures, placeholder editors, scanning 15 deeply nested/offscreen written questions, stale/revoked requests, and automatic scrolling/selection across 13 custom MCQs. This is not a test of Thea's actual HTML or model factual accuracy.
+```bash
+node test-all.cjs
+```
 
-For manual extension practice fixtures:
+## Current Limitations
 
-    node tests/serve.cjs
+- Some websites use unsupported question formats or custom interactive elements.
+- AI-generated answers are not guaranteed to be correct.
+- Performance depends on the selected language model and available hardware.
+- The local AI server must be running for answer generation.
 
-Open http://127.0.0.1:8765 and choose scrolling, Next, full-page Next or incorrect-feedback mode. Keep the terminal open; Ctrl+C stops the fixture server.
+## Project Status
+
+**Version:** 0.11.0  
+**Status:** In Development
+
+Quiz Coach is an ongoing personal software engineering project focused on integrating local AI models with browser automation. Future development will focus on improving answer reliability, compatibility with different quiz platforms, and the overall user experience.
+
+---
+
+**Note:** Quiz Coach is designed for educational practice and learning. Users should follow their institution's academic integrity policies.
