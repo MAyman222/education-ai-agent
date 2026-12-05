@@ -87,13 +87,3 @@ For manual extension practice fixtures:
     node tests/serve.cjs
 
 Open http://127.0.0.1:8765 and choose scrolling, Next, full-page Next or incorrect-feedback mode. Keep the terminal open; Ctrl+C stops the fixture server.
-
-## Actual public tests, 20 October 2026
-
-No user account was used. A public W3Schools JavaScript question was read, qwen3.5:9b returned <script>, and the browser selected it and advanced to Question 2. Browser automation performed the live click; the extension itself was not installed in that test browser. The production reader was separately tested on a reproduction of the observed form structure.
-
-On JavaScriptQuiz, the live qwen3.5:9b model (CPU, reasoning disabled, without retrieved references) predicted 1 for the empty-array/boolean-coercion question. The site marked 1 red and 0 green. That was a real, confident wrong answer. No broad accuracy percentage is justified.
-
-The initial GPU request failed with CUDA shared object initialization failed and exit 0xc0000409. A CPU request completed successfully. A later reference/reasoning benchmark was blocked by automatic approval review due to an unexpected, unverified external telemetry connection. Its result is not reported and further live-model benchmarking was not resumed. No telemetry destination or payload was verified and no such connection was approved.
-
-The 100-question workflow still uses mocked model responses. Separate real-browser DOM checks passed for the two public quiz structures, custom controls, code preservation, 15 nested/offscreen written fields, a 13-question scrolling run, and continuing past an uncertain question. The model responses in those DOM checks are mocked. These results do not establish factual accuracy, comprehensive site compatibility or ChatGPT-equivalent knowledge.
